@@ -1,0 +1,135 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+using namespace std;
+
+struct Transaction {
+    double amount;
+    string category;
+    string type;
+};
+
+vector<Transaction> transactions;
+
+void addTransaction(string type) {
+    Transaction t;
+    t.type = type;
+    cout << "Enter amount: ";
+    cin >> t.amount;
+    cin.ignore();
+    cout << "Enter category: ";
+    getline(cin, t.category);
+    transactions.push_back(t);
+    cout << type << " added successfully!\n" << endl;
+}
+
+void viewTransactions() {
+    if (transactions.empty()) {
+        cout << "No transactions to display.\n" << endl;
+        return;
+    }
+    cout << "\n--- All Transactions ---" << endl;
+    for (size_t i = 0; i < transactions.size(); ++i) {
+        cout << "Type: " << transactions[i].type
+             << ", Amount: $" << fixed << setprecision(2) << transactions[i].amount
+             << ", Category: " << transactions[i].category << endl;
+    }
+    cout << endl;
+}
+
+void showSummary() {
+    double totalIncome = 0.0, totalExpense = 0.0;
+    for (const auto& t : transactions) {
+        if (t.type == "Income")
+            totalIncome += t.amount;
+        else if (t.type == "Expense")
+            totalExpense += t.amount;
+    }
+
+    double netSavings = totalIncome - totalExpense;
+
+    cout << "\n--- Financial Summary ---" << endl;
+    cout << "Total Income: $" << fixed << setprecision(2) << totalIncome << endl;
+    cout << "Total Expenses: $" << fixed << setprecision(2) << totalExpense << endl;
+    cout << "Net Savings: $" << fixed << setprecision(2) << netSavings << "\n" << endl;
+}
+
+void saveToFile() {
+    ofstream outFile("finance_data.txt");
+    if (!outFile) {
+        cerr << "Error opening file for writing!" << endl;
+        return;
+    }
+    for (const auto& t : transactions) {
+        outFile << t.type << "," << t.amount << "," << t.category << endl;
+    }
+    outFile.close();
+    cout << "Transactions saved to file successfully!\n" << endl;
+}
+
+void loadFromFile() {
+    ifstream inFile("finance_data.txt");
+    if (!inFile) {
+        cerr << "No previous data file found.\n" << endl;
+        return;
+    }
+    transactions.clear();
+    string line;
+    while (getline(inFile, line)) {
+        stringstream ss(line);
+        string type, category, amountStr;
+        double amount;
+        getline(ss, type, ',');
+        getline(ss, amountStr, ',');
+        getline(ss, category, ',');
+        amount = stod(amountStr);
+        transactions.push_back({amount, category, type});
+    }
+    inFile.close();
+    cout << "Transactions loaded successfully!\n" << endl;
+}
+
+int main() {
+    int choice;
+    loadFromFile();
+    do {
+        cout << "===== Personal Finance Manager =====" << endl;
+        cout << "1. Add Income" << endl;
+        cout << "2. Add Expense" << endl;
+        cout << "3. View All Transactions" << endl;
+        cout << "4. View Financial Summary" << endl;
+        cout << "5. Save Data to File" << endl;
+        cout << "6. Exit" << endl;
+        cout << "Enter your choice: ";
+        cin >> choice;
+        cout << endl;
+
+        switch (choice) {
+            case 1:
+                addTransaction("Income");
+                break;
+            case 2:
+                addTransaction("Expense");
+                break;
+            case 3:
+                viewTransactions();
+                break;
+            case 4:
+                showSummary();
+                break;
+            case 5:
+                saveToFile();
+                break;
+            case 6:
+                saveToFile();
+                cout << "Exiting... Data saved successfully!" << endl;
+                break;
+            default:
+                cout << "Invalid choice! Please try again.\n" << endl;
+        }
+    } while (choice != 6);
+
+    return 0;
+}
